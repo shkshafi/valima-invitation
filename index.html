@@ -109,6 +109,18 @@ main::before,main::after{background-size:34px auto;filter:drop-shadow(3px 0 4px 
 @keyframes pour{0%{transform:translate(0,0);opacity:0}15%{opacity:1}40%{transform:translate(calc(var(--x)*.5),-20px)}100%{transform:translate(var(--x),46px);opacity:0}}
 @media (prefers-reduced-motion:reduce){.drop,.dust,.fly{display:none}}
 .hero>div.scroll{z-index:5;color:#fffaf0;text-shadow:0 1px 4px #000,0 0 8px #000}
+/* border artwork on the opening screens */
+.door{background:url(cover.jpg?v=8) left center/200% 100%}
+.door.r{background-position:right center}
+.door.l{border-right-width:2px}.door.r{border-left-width:2px}
+.curtain.r{transform:none;transform-origin:right}.curtain.r img{transform:scaleX(-1)}
+.open .curtain.r{transform:translateX(105%) scaleX(.35)}
+.hero{background:url(cover.jpg?v=8) center/100% 100%;min-height:max(100dvh,216.5vw);padding:27vh 30px 0 74px}
+@media (min-width:480px){.hero{min-height:1039px}}
+.hero .valance,.hero .side,.hero .garden,.hero .lantern{display:none}
+main::before,main::after{top:100dvh}
+.hero .band{padding:8px 16px}
+.hero .bis{font-size:26px;padding-right:30px}
 </style>
 </head>
 <body class="closed">
@@ -177,9 +189,9 @@ main::before,main::after{background-size:34px auto;filter:drop-shadow(3px 0 4px 
   <a class="btn" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=Qamar+Function+Hall+Humayun+Nagar+Hyderabad"><span class="en">📍 OPEN IN MAPS</span><span class="ur">📍 نقشہ کھولیں</span></a>
 </section>
 </main>
-<script src="flora.js?v=7"></script>
-<script src="art.js?v=7"></script>
-<script src="stage.js?v=7"></script>
-<script src="app.js?v=7"></script>
+<script src="flora.js?v=8"></script>
+<script src="art.js?v=8"></script>
+<script src="stage.js?v=8"></script>
+<script src="app.js?v=8"></script>
 </body>
 </html>
