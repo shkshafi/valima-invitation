@@ -5,42 +5,91 @@
   const mix = (a, b, t) => a + (b - a) * t;
   const ease = t => t < .5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2;
 
+  // Pearl sprite, painted once
+  const bead = document.createElement('canvas'); bead.width = bead.height = 34;
+  {
+    const c = bead.getContext('2d');
+    c.shadowColor = '#3a2a0a80'; c.shadowBlur = 5; c.shadowOffsetY = 3;
+    const gr = c.createRadialGradient(12, 11, 1, 17, 16, 13);
+    gr.addColorStop(0, '#fff'); gr.addColorStop(.3, '#fffaf0'); gr.addColorStop(.7, '#e6d6bd'); gr.addColorStop(1, '#9a8260');
+    c.fillStyle = gr; c.beginPath(); c.arc(17, 16, 12, 0, 7); c.fill();
+    c.shadowColor = 'transparent'; c.fillStyle = '#fff';
+    c.beginPath(); c.ellipse(13, 11, 3.6, 2.4, -.7, 0, 7); c.fill();
+    c.strokeStyle = '#fff6'; c.lineWidth = 1.5; c.beginPath(); c.arc(17, 16, 9.5, .5, 1.7); c.stroke();
+  }
+
+  // Evenly spaced pearls along a chain of bezier segments
+  const cubic = (p0, p1, p2, p3, t) => {
+    const u = 1 - t;
+    return [0, 1].map(k => u * u * u * p0[k] + 3 * u * u * t * p1[k] + 3 * u * t * t * p2[k] + t * t * t * p3[k]);
+  };
+  function pearls(segments, gap = 21, size = 27) {
+    let last;
+    for (const s of segments) for (let i = 0; i <= 160; i++) {
+      const [x, y] = cubic(...s, i / 160);
+      if (last && Math.hypot(x - last[0], y - last[1]) < gap) continue;
+      last = [x, y];
+      g.drawImage(bead, x - size / 2, y - size / 2, size, size);
+    }
+  }
+  const trace = segs => segs.forEach(([, a, b, c]) => g.bezierCurveTo(...a, ...b, ...c));
+
   // One half, drawn for the left side; p = 0 closed, 1 tied back
   function half(p) {
     const topW = mix(W / 2 + 4, 190, p);   // width along the rail
     const tieY = mix(800, 560, p);          // tie height
-    const tieW = mix(W / 2 + 4, 34, p);     // width at the tie
-    const endY = mix(H + 20, 780, p);       // hem rises
-    const endW = mix(W / 2 + 4, 70, p);
-    const N = 14;
-    const fold = k => {
-      const f = k / N;
-      g.bezierCurveTo(topW * f, tieY * .5, mix(topW * f, tieW * f, p), tieY * .85, tieW * f, tieY);
-      g.bezierCurveTo(tieW * f + 30 * p * f, mix(tieY + 270, tieY + 70, p), endW * f, endY - (endY - tieY) * .4, endW * f, endY + Math.sin(f * 19) * 14 * p);
+    const tieW = mix(W / 2 + 4, 40, p);     // width at the tie
+    const endY = mix(H - 14, 780, p);       // hem rises
+    const endW = mix(W / 2 + 4, 84, p);
+    const N = 11;
+    const fold = f => {
+      const end = [endW * f, endY + Math.sin(f * 19) * 14 * p];
+      return [
+        [[topW * f, 0], [topW * f, tieY * .5], [mix(topW * f, tieW * f, p), tieY * .85], [tieW * f, tieY]],
+        [[tieW * f, tieY], [tieW * f + 34 * p * f, mix(tieY + 270, tieY + 70, p)], [end[0], endY - (endY - tieY) * .4], end]
+      ];
     };
-    for (let k = N; k > 0; k--) {
-      const x = topW * k / N;
-      const gr = g.createLinearGradient(x - topW / N, 0, x, 0);
-      gr.addColorStop(0, '#c7b189'); gr.addColorStop(.5, '#fffaec'); gr.addColorStop(1, '#d5c29b');
-      g.fillStyle = p < .5 ? gr : ['#d8c6a0', '#fbf4e2', '#e9dcbc'][k % 3];
-      g.beginPath(); g.moveTo(0, 0); g.lineTo(x, 0); fold(k); g.lineTo(0, endY); g.closePath();
-      g.shadowColor = '#4a331055'; g.shadowBlur = 12; g.shadowOffsetX = 4; g.fill();
-      g.shadowColor = 'transparent';
+    const shape = f => { g.beginPath(); g.moveTo(0, 0); g.lineTo(topW * f, 0); trace(fold(f)); g.lineTo(0, endY); g.closePath(); };
+
+    shape(1);
+    g.shadowColor = '#3a2a0a66'; g.shadowBlur = 30; g.shadowOffsetX = 12;
+    g.fillStyle = '#eee0bd'; g.fill(); g.shadowColor = 'transparent';
+
+    // velvet-soft folds: layered strokes that follow the drape
+    g.save(); shape(1); g.clip();
+    const step = topW / N;
+    for (let k = 0; k < N; k++) {
+      for (const [off, width, colour] of [[.5, 1, '#fffdf4'], [.5, .45, '#ffffff'], [.06, .55, '#c4a97433'], [.04, .3, '#a8894f55'], [.02, .1, '#7a5c2a55']]) {
+        g.beginPath();
+        const segs = fold((k + off) / N);
+        g.moveTo(...segs[0][0]); trace(segs);
+        g.strokeStyle = colour; g.globalAlpha = width === 1 ? .6 : .85;
+        g.lineWidth = Math.max(2, step * width * (.75 + .25 * Math.sin(k * 2.3))); g.stroke();
+      }
     }
-    // pearl edge
-    g.beginPath(); g.moveTo(topW, 0); fold(N);
-    g.setLineDash([0, 17]); g.lineCap = 'round'; g.lineWidth = 12; g.strokeStyle = '#fffdf3';
-    g.shadowColor = '#4a331088'; g.shadowBlur = 4; g.stroke();
-    g.setLineDash([]); g.shadowColor = 'transparent';
-    // tie rope and tassel
+    g.globalAlpha = 1;
+    const shade = g.createLinearGradient(0, 0, 0, endY);
+    shade.addColorStop(0, '#5a401455'); shade.addColorStop(.16, '#0000'); shade.addColorStop(tieY / H, `rgba(90,64,20,${.28 * p})`); shade.addColorStop(1, '#5a401433');
+    g.fillStyle = shade; g.fillRect(0, 0, W, H);
+    g.restore();
+
+    // pearl borders: inner edge and hem
+    pearls(fold(1));
+    const hem = Array.from({ length: 9 }, (_, i) => fold(i / 8)[1][3]);
+    pearls(hem.slice(1).map((pt, i) => [hem[i], [hem[i][0] + 4, hem[i][1] + 14], [pt[0] - 4, pt[1] + 14], pt]));
+
+    // pearl tie-back and tassel
     const a = Math.max(0, (p - .55) / .45);
     if (!a) return;
     g.globalAlpha = a;
-    g.strokeStyle = '#a8864a'; g.lineWidth = 11;
-    g.beginPath(); g.moveTo(0, tieY - 26); g.quadraticCurveTo(tieW + 18, tieY - 8, tieW + 4, tieY + 6); g.quadraticCurveTo(20, tieY + 26, 0, tieY + 8); g.stroke();
-    g.lineWidth = 4; g.strokeStyle = '#b79453';
-    for (let i = -5; i <= 5; i++) { g.beginPath(); g.moveTo(tieW, tieY + 14); g.quadraticCurveTo(tieW + i * 2, tieY + 60, tieW + i * 5, tieY + 104); g.stroke(); }
-    g.fillStyle = '#e8d39a'; g.beginPath(); g.arc(tieW, tieY + 10, 16, 0, 7); g.fill();
+    pearls([[[0, tieY - 30], [tieW * .6, tieY - 22], [tieW + 30, tieY - 12], [tieW + 6, tieY + 8]],
+            [[tieW + 6, tieY + 8], [tieW * .6, tieY + 30], [20, tieY + 30], [0, tieY + 12]]], 19, 30);
+    g.lineWidth = 3;
+    for (let i = -8; i <= 8; i++) {
+      g.strokeStyle = i % 2 ? '#a8864a' : '#dcc07e';
+      g.beginPath(); g.moveTo(tieW, tieY + 26); g.quadraticCurveTo(tieW + i * 2, tieY + 72, tieW + i * 3.6, tieY + 124 - Math.abs(i)); g.stroke();
+    }
+    g.drawImage(bead, tieW - 24, tieY - 8, 48, 48);
     g.globalAlpha = 1;
   }
 
@@ -52,13 +101,20 @@
       half(p);
       g.restore();
     }
-    // swag along the rail
+    // swags along the rail, strung with pearls all across
+    const w = W / 3;
     g.globalAlpha = p;
-    for (let x = 0; x < W; x += W / 3) for (const [d, c] of [[96, '#e3d3ac'], [60, '#f8f0da']]) {
-      g.fillStyle = c; g.shadowColor = '#4a331066'; g.shadowBlur = 10; g.shadowOffsetY = 5;
-      g.beginPath(); g.moveTo(x, 0); g.lineTo(x + W / 3, 0); g.quadraticCurveTo(x + W / 6, d * 1.5, x, 0); g.fill();
-      g.shadowColor = 'transparent';
+    for (let x = 0; x < W - 1; x += w) for (const [d, light, dark] of [[150, '#f3e7c6', '#cdb582'], [106, '#fbf4de', '#dcc896'], [62, '#fffaea', '#e8d8ad']]) {
+      const gr = g.createLinearGradient(0, 0, 0, d * .8);
+      gr.addColorStop(0, dark); gr.addColorStop(.55, light); gr.addColorStop(1, dark);
+      const curve = [[x + w, 6], [x + w * .72, d], [x + w * .28, d], [x, 6]];
+      g.fillStyle = gr; g.shadowColor = '#3a2a0a55'; g.shadowBlur = 14; g.shadowOffsetY = 7;
+      g.beginPath(); g.moveTo(x, 0); g.lineTo(x + w, 0); g.lineTo(x + w, 6); trace([curve]); g.fill();
+      g.shadowColor = 'transparent'; g.shadowOffsetY = 0;
+      if (d > 100) pearls([curve], 20, d > 140 ? 27 : 20);
     }
+    pearls([[[0, 10], [W / 3, 10], [W * 2 / 3, 10], [W, 10]]], 20, 24);
+    for (let x = 0; x <= W; x += w) g.drawImage(bead, x - 24, -6, 48, 48);
     g.globalAlpha = 1;
   }
   draw(0);
