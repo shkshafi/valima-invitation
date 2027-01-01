@@ -5,17 +5,30 @@
   const mix = (a, b, t) => a + (b - a) * t;
   const ease = t => t < .5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2;
 
-  // Pearl sprite, painted once
-  const bead = document.createElement('canvas'); bead.width = bead.height = 34;
+  // Pearl sprite: shaded sphere with nacre tints, reflections and contact shadow
+  const bead = document.createElement('canvas'); bead.width = bead.height = 96;
   {
     const c = bead.getContext('2d');
-    c.shadowColor = '#3a2a0a80'; c.shadowBlur = 5; c.shadowOffsetY = 3;
-    const gr = c.createRadialGradient(12, 11, 1, 17, 16, 13);
-    gr.addColorStop(0, '#fff'); gr.addColorStop(.3, '#fffaf0'); gr.addColorStop(.7, '#e6d6bd'); gr.addColorStop(1, '#9a8260');
-    c.fillStyle = gr; c.beginPath(); c.arc(17, 16, 12, 0, 7); c.fill();
-    c.shadowColor = 'transparent'; c.fillStyle = '#fff';
-    c.beginPath(); c.ellipse(13, 11, 3.6, 2.4, -.7, 0, 7); c.fill();
-    c.strokeStyle = '#fff6'; c.lineWidth = 1.5; c.beginPath(); c.arc(17, 16, 9.5, .5, 1.7); c.stroke();
+    const disc = (x, y, r, fill) => { c.fillStyle = fill; c.beginPath(); c.arc(x, y, r, 0, 7); c.fill(); };
+    const radial = (x0, y0, r0, x1, y1, r1, stops) => {
+      const gr = c.createRadialGradient(x0, y0, r0, x1, y1, r1);
+      stops.forEach(([o, col]) => gr.addColorStop(o, col)); return gr;
+    };
+    c.shadowColor = '#2a1a0499'; c.shadowBlur = 10; c.shadowOffsetX = 3; c.shadowOffsetY = 6;
+    disc(48, 45, 36, '#b9a488');
+    c.shadowColor = 'transparent';
+    disc(48, 45, 36, radial(36, 31, 2, 48, 45, 39, [[0, '#ffffff'], [.22, '#fffaf1'], [.5, '#efe3d0'], [.74, '#cbb89c'], [.9, '#937c5c'], [1, '#6f5a3e']]));
+    disc(48, 45, 36, radial(60, 58, 0, 60, 58, 30, [[0, '#f6cfd455'], [1, '#f6cfd400']]));
+    disc(48, 45, 36, radial(62, 30, 0, 62, 30, 26, [[0, '#cfe6ef55'], [1, '#cfe6ef00']]));
+    // light bounced onto the underside
+    c.save(); c.beginPath(); c.arc(48, 45, 36, 0, 7); c.clip();
+    disc(52, 80, 30, radial(52, 80, 0, 52, 80, 30, [[0, '#fff3d8cc'], [1, '#fff3d800']]));
+    c.restore();
+    // specular highlights
+    c.save(); c.translate(35, 30); c.rotate(-.7); c.scale(1.5, 1);
+    disc(0, 0, 10, radial(0, 0, 0, 0, 0, 10, [[0, '#ffffff'], [.5, '#ffffffee'], [1, '#ffffff00']]));
+    c.restore();
+    disc(60, 62, 3, '#ffffffaa');
   }
 
   // Evenly spaced pearls along a chain of bezier segments
@@ -24,6 +37,7 @@
     return [0, 1].map(k => u * u * u * p0[k] + 3 * u * u * t * p1[k] + 3 * u * t * t * p2[k] + t * t * t * p3[k]);
   };
   function pearls(segments, gap = 21, size = 27) {
+    size *= 1.18;   // the sprite has room for its shadow
     let last;
     for (const s of segments) for (let i = 0; i <= 160; i++) {
       const [x, y] = cubic(...s, i / 160);
@@ -36,11 +50,11 @@
 
   // One half, drawn for the left side; p = 0 closed, 1 tied back
   function half(p) {
-    const topW = mix(W / 2 + 4, 190, p);   // width along the rail
+    const topW = mix(W / 2 + 4, 138, p);   // width along the rail
     const tieY = mix(800, 560, p);          // tie height
-    const tieW = mix(W / 2 + 4, 40, p);     // width at the tie
+    const tieW = mix(W / 2 + 4, 24, p);     // width at the tie
     const endY = mix(H - 14, 780, p);       // hem rises
-    const endW = mix(W / 2 + 4, 84, p);
+    const endW = mix(W / 2 + 4, 54, p);
     const N = 11;
     const fold = f => {
       const end = [endW * f, endY + Math.sin(f * 19) * 14 * p];
@@ -82,14 +96,14 @@
     const a = Math.max(0, (p - .55) / .45);
     if (!a) return;
     g.globalAlpha = a;
-    pearls([[[0, tieY - 30], [tieW * .6, tieY - 22], [tieW + 30, tieY - 12], [tieW + 6, tieY + 8]],
+    pearls([[[0, tieY - 30], [tieW * .6, tieY - 22], [tieW + 22, tieY - 12], [tieW + 6, tieY + 8]],
             [[tieW + 6, tieY + 8], [tieW * .6, tieY + 30], [20, tieY + 30], [0, tieY + 12]]], 19, 30);
     g.lineWidth = 3;
     for (let i = -8; i <= 8; i++) {
       g.strokeStyle = i % 2 ? '#a8864a' : '#dcc07e';
       g.beginPath(); g.moveTo(tieW, tieY + 26); g.quadraticCurveTo(tieW + i * 2, tieY + 72, tieW + i * 3.6, tieY + 124 - Math.abs(i)); g.stroke();
     }
-    g.drawImage(bead, tieW - 24, tieY - 8, 48, 48);
+    g.drawImage(bead, tieW - 24, tieY - 14, 58, 58);
     g.globalAlpha = 1;
   }
 
@@ -114,7 +128,7 @@
       if (d > 100) pearls([curve], 20, d > 140 ? 27 : 20);
     }
     pearls([[[0, 10], [W / 3, 10], [W * 2 / 3, 10], [W, 10]]], 20, 24);
-    for (let x = 0; x <= W; x += w) g.drawImage(bead, x - 24, -6, 48, 48);
+    for (let x = 0; x <= W; x += w) g.drawImage(bead, x - 29, -12, 58, 58);
     g.globalAlpha = 1;
   }
   draw(0);
@@ -122,7 +136,7 @@
   const parts = [...document.querySelectorAll('.hero .bis, .hero div.en > *, .hero div.ur > *')];
   parts.forEach((el, i) => el.style.setProperty('--i', [...el.parentNode.children].indexOf(el) + (el.classList.contains('bis') ? 0 : 1)));
 
-  new Image().src = 'hero.jpg?v=9';
+  new Image().src = 'hero.jpg?v=14';
   document.getElementById('gate').addEventListener('click', () => {
     if (cv.dataset.run) return;
     cv.dataset.run = 1;
