@@ -109,31 +109,42 @@ main::before,main::after{background-size:34px auto;filter:drop-shadow(3px 0 4px 
 @keyframes pour{0%{transform:translate(0,0);opacity:0}15%{opacity:1}40%{transform:translate(calc(var(--x)*.5),-20px)}100%{transform:translate(var(--x),46px);opacity:0}}
 @media (prefers-reduced-motion:reduce){.drop,.dust,.fly{display:none}}
 .hero>div.scroll{z-index:5;color:#fffaf0;text-shadow:0 1px 4px #000,0 0 8px #000}
-/* border artwork on the opening screens */
-.door{background:url(cover.jpg?v=8) left center/200% 100%}
-.door.r{background-position:right center}
-.door.l{border-right-width:2px}.door.r{border-left-width:2px}
-.curtain.r{transform:none;transform-origin:right}.curtain.r img{transform:scaleX(-1)}
-.open .curtain.r{transform:translateX(105%) scaleX(.35)}
-.hero{background:url(cover.jpg?v=8) center/100% 100%;min-height:max(100dvh,216.5vw);padding:27vh 30px 0 74px}
-@media (min-width:480px){.hero{min-height:1039px}}
+/* simple opening screen */
+#gate{background:radial-gradient(ellipse at 50% 42%,#7d8d64,#556640 55%,#3b4929);transition:opacity .8s}
+#gate.open{opacity:0}
+.frame{position:absolute;inset:0;margin:auto;width:min(86vw,400px);height:min(86dvh,760px)}
+.frame path{fill:none;stroke:#e3cd93}
+.seal{transition:none}
+/* names page */
+.hero{background:#eee6d3 url(hero.jpg?v=9) center top/100% auto no-repeat;min-height:max(100dvh,216.5vw);padding:min(60vw,288px) 8vw 0 24vw;font-size:16px;line-height:1.4}
+@media (min-width:480px){.hero{min-height:1039px;padding-left:115px;padding-right:38px}}
 .hero .valance,.hero .side,.hero .garden,.hero .lantern{display:none}
-main::before,main::after{top:100dvh}
-.hero .band{padding:8px 16px}
-.hero .bis{font-size:26px;padding-right:30px}
+main::before,main::after{top:max(100dvh,216.5vw)}
+@media (min-width:480px){main::before,main::after{top:1039px}}
+.hero .bis{font-size:23px;padding:0}
+.hero .en .script:not(.with){font-size:min(6.8vw,32px);white-space:nowrap}
+.hero .script.with{font-size:28px}
+.hero .ur{line-height:2}.hero .ur.script,.hero .ur .script{font-size:24px}
+.hero .band{margin:9px 0;padding:5px 12px;font-size:14px}
+#drapes{position:absolute;z-index:1!important;left:0;top:0;width:100%;height:216.5vw;max-height:1039px;pointer-events:none}
+.hero .bis,.hero div.en>*,.hero div.ur>*{opacity:0;transform:translateY(-26px)}
+body.shown .hero .bis,body.shown .hero div.en>*,body.shown .hero div.ur>*{opacity:1;transform:none;transition:opacity .9s ease calc(var(--i)*.3s),transform .9s ease calc(var(--i)*.3s)}
 </style>
 </head>
 <body class="closed">
 
 <button id="gate" aria-label="Open invitation">
-  <span class="curtain l"></span><span class="curtain r"></span>
-  <span class="door l"></span><span class="door r"></span>
+  <svg class="frame" viewBox="0 0 400 760" aria-hidden="true">
+    <path stroke-width="2.5" d="M10 750V190C10 130 60 130 90 105C110 60 170 55 200 10C230 55 290 60 310 105C340 130 390 130 390 190V750Z"/>
+    <path stroke-width="1" d="M22 738V194C22 142 70 142 99 114C119 72 175 66 200 30C225 66 281 72 301 114C330 142 378 142 378 194V738Z"/>
+  </svg>
   <span class="seal"><span>❦</span>TAP TO OPEN<span style="font-family:'Noto Nastaliq Urdu'">دعوت ولیمہ</span><span>❦</span></span>
 </button>
 <button class="fab" id="lang">اردو</button>
 
 <main>
 <section class="hero">
+  <canvas id="drapes"></canvas>
   <div class="side l"></div><div class="side r"></div><div class="valance"></div>
   <div class="bis">بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيمِ</div>
   <div class="en">
@@ -141,7 +152,7 @@ main::before,main::after{top:100dvh}
     <div class="script">Md. Mujeeb Ullah Khan</div>
     <p>(Electrical Engineer)</p>
     <i>Son of Hafiz wa Maulana Janab Md. Mutee Ullah Khan Sahab</i>
-    <div class="script" style="font-size:34px">With</div>
+    <div class="script with">With</div>
     <i>The Daughter of Janab Hafiz wa Maulana Abdul Raheem Sahab</i>
   </div>
   <div class="ur" lang="ur">
@@ -189,9 +200,9 @@ main::before,main::after{top:100dvh}
   <a class="btn" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=Qamar+Function+Hall+Humayun+Nagar+Hyderabad"><span class="en">📍 OPEN IN MAPS</span><span class="ur">📍 نقشہ کھولیں</span></a>
 </section>
 </main>
-<script src="flora.js?v=8"></script>
-<script src="art.js?v=8"></script>
-<script src="stage.js?v=8"></script>
-<script src="app.js?v=8"></script>
+<script src="flora.js?v=9"></script>
+<script src="art.js?v=9"></script>
+<script src="app.js?v=9"></script>
+<script src="curtain.js?v=9"></script>
 </body>
 </html>
