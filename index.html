@@ -73,6 +73,42 @@ iframe{width:100%;height:220px;border:2px solid var(--g);border-radius:14px;marg
 .petal{position:fixed;top:-20px;width:11px;height:15px;background:#d99a92;border-radius:80% 0;opacity:.7;pointer-events:none;z-index:10;animation:fall linear forwards}
 @keyframes fall{to{transform:translate(60px,105vh) rotate(540deg)}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+/* depth and detail */
+.valance canvas,.side canvas,.garden canvas{display:block;width:100%;height:auto}
+.curtain img{display:block;width:100%;height:100%}
+main::before,main::after{background-size:34px auto;filter:drop-shadow(3px 0 4px #3a2a0a40)}
+#gate{perspective:1200px}
+.door{background:var(--door) center/100% 100%;transform-origin:left;backface-visibility:hidden;transition:transform 2s cubic-bezier(.65,0,.3,1),filter 2s}
+.door.r{transform-origin:right}
+.open .door.l{transform:rotateY(-105deg);filter:brightness(.55)}.open .door.r{transform:rotateY(105deg);filter:brightness(.55)}
+.seal{border:0;outline:0;border-radius:46% 46% 46% 46%/36%;width:200px;height:250px;color:#6b5424;
+ background:radial-gradient(ellipse at 38% 28%,#fffdf5,#f1e3c2 55%,#d3bc88);
+ box-shadow:0 0 0 5px #f6e7b6,0 0 0 9px #a8864a,0 0 0 13px #f1dfa8,0 0 0 15px #7c5f2c,0 18px 34px 12px #0007,inset 0 0 22px #a8864a88;text-shadow:0 1px #fff}
+.side{width:27%}.side,.valance{filter:drop-shadow(0 8px 8px #4a331045)}
+.hero{perspective:700px}
+.garden{translate:calc(var(--tilt,0)*-7px) 0;scale:1.05;position:relative}
+.side.l,.side.r{translate:calc(var(--tilt,0)*6px) 0}
+.valance{translate:calc(var(--tilt,0)*4px) calc(var(--lift,0px)*.08)}
+.bis,.hero .script{text-shadow:0 1px #fffdf3,0 2px 3px #5a461f45}
+.band,.btn{background:linear-gradient(#647a48,#3b4e29);box-shadow:inset 0 1px #ffffff55,0 0 0 2px #e8d39a,0 7px 14px #3a2a0a55}
+.count div{background:linear-gradient(#fffdf6,#ecdfbf);box-shadow:0 8px 14px #4a33103d,inset 0 0 0 3px #fff8}
+.heart{filter:drop-shadow(0 0 2px #a8864a) drop-shadow(0 14px 16px #4a331066)}
+.lantern{position:absolute;z-index:3;transform-origin:top;animation:sway 4s ease-in-out infinite;pointer-events:none;width:22px}
+.hero>span.lantern,.hero>span.fly,.hero>span.dust{position:absolute!important}
+.lantern i{display:block;width:2px;height:58px;margin:auto;background:#9a7b3e}
+.lantern b{display:block;width:22px;height:32px;border:2px solid #a8864a;border-top-width:6px;border-radius:9px 9px 12px 12px;background:radial-gradient(#fffbe0,#ffc95e 55%,#a8742a);box-shadow:0 0 22px 8px #ffd9808c}
+@keyframes sway{0%,100%{rotate:5deg}50%{rotate:-5deg}}
+.fly{z-index:3;display:flex;pointer-events:none;animation:flit 9s ease-in-out infinite;perspective:80px}
+.fly i{width:11px;height:15px;border-radius:80% 30% 60% 40%;background:radial-gradient(#fff3d0,#d59a8e);transform-origin:right;animation:flap .3s ease-in-out infinite alternate}
+.fly i+i{scale:-1 1;translate:0}
+@keyframes flap{to{transform:rotateY(70deg)}}
+@keyframes flit{25%{translate:40px -35px;rotate:20deg}50%{translate:-10px -70px;rotate:-15deg}75%{translate:-45px -25px;rotate:10deg}}
+.dust{z-index:1;width:4px;height:4px;border-radius:50%;background:#fffbe6;box-shadow:0 0 8px 3px #ffe29a;animation:twinkle 4s infinite;pointer-events:none}
+@keyframes twinkle{0%,100%{opacity:0;scale:.4}50%{opacity:1;scale:1}}
+.drop{position:absolute;left:50%;top:45%;width:3px;height:6px;border-radius:50%;background:#eafffb;box-shadow:0 0 4px #9fd0cb;animation:pour 1.4s linear infinite}
+@keyframes pour{0%{transform:translate(0,0);opacity:0}15%{opacity:1}40%{transform:translate(calc(var(--x)*.5),-20px)}100%{transform:translate(var(--x),46px);opacity:0}}
+@media (prefers-reduced-motion:reduce){.drop,.dust,.fly{display:none}}
+.hero>div.scroll{z-index:5;color:#fffaf0;text-shadow:0 1px 4px #000,0 0 8px #000}
 </style>
 </head>
 <body class="closed">
@@ -141,7 +177,9 @@ iframe{width:100%;height:220px;border:2px solid var(--g);border-radius:14px;marg
   <a class="btn" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=Qamar+Function+Hall+Humayun+Nagar+Hyderabad"><span class="en">📍 OPEN IN MAPS</span><span class="ur">📍 نقشہ کھولیں</span></a>
 </section>
 </main>
-<script src="art.js?v=5"></script>
-<script src="app.js?v=4"></script>
+<script src="flora.js?v=7"></script>
+<script src="art.js?v=7"></script>
+<script src="stage.js?v=7"></script>
+<script src="app.js?v=7"></script>
 </body>
 </html>
