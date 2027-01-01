@@ -15,7 +15,7 @@ $('gate').onclick = () => {
   if (gate.classList.contains('open')) return;
   gate.classList.add('open');
   document.body.classList.remove('closed');
-  setTimeout(() => gate.remove(), 2000);
+  setTimeout(() => gate.remove(), 3700);
   setInterval(petal, 700);
 };
 
@@ -30,7 +30,7 @@ document.querySelectorAll('.reveal').forEach(s => io.observe(s));
 // Flower and glitter burst from the heart
 function burst() {
   const r = document.querySelector('.heart').getBoundingClientRect();
-  const colors = ['#b88a3e', '#f0c75e', '#a6283a', '#e8798a', '#6e1420'];
+  const colors = ['#a98b4f', '#fff6df', '#cd8c85', '#7d8b5a', '#43572f'];
   for (let i = 0; i < 90; i++) {
     const p = document.createElement('span');
     p.className = 'burst';
@@ -51,7 +51,7 @@ function burst() {
 // Scratch card
 const cv = $('scratch'), cx = cv.getContext('2d');
 const gr = cx.createLinearGradient(0, 0, 270, 245);
-gr.addColorStop(0, '#9c7230'); gr.addColorStop(.5, '#f0da9c'); gr.addColorStop(1, '#a87c36');
+gr.addColorStop(0, '#5d7048'); gr.addColorStop(.5, '#b5c29a'); gr.addColorStop(1, '#6a7d52');
 cx.fillStyle = gr; cx.fillRect(0, 0, 270, 245);
 for (let i = 0; i < 500; i++) {
   cx.fillStyle = `rgba(255,255,255,${Math.random() * .7})`;
